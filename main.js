@@ -335,10 +335,11 @@ class GlxChat extends utils.Adapter {
                     namen.includes(String(u.id)),
             );
             if (!treffer.length) this.log.warn(`Kein angemeldeter Benutzer passt zu "${obj.user}"`);
-            return treffer.map(u => String(u.chatId));
+            return [...new Set(treffer.map(u => String(u.chatId)))];
         }
         if (this.config.sendToUsers === 'none') return [];
-        return alle.filter(u => !obj._system || u.sysMessages !== false).map(u => String(u.chatId));
+        // 0.3.2: jede chatId nur einmal (stehen zwei Benutzer-Einträge für denselben Chat, kam alles doppelt)
+        return [...new Set(alle.filter(u => !obj._system || u.sysMessages !== false).map(u => String(u.chatId)))];
     }
 
     // ---------------- Empfang ----------------
