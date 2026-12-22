@@ -70,9 +70,7 @@ class GlxChat extends utils.Adapter {
         const sysLang = sys?.common?.language;
         this.lang = this.config.language || (SPRACHEN.includes(sysLang) ? sysLang : 'en');
 
-        // 0.3.2: Ältere Versionen haben den Bot-Schlüssel im AES-Format gespeichert ("$/aes-192-cbc:").
-        // Das kann der ioBroker-Admin beim Öffnen der Einstellungen nicht lesen
-        // ("window.CryptoJS is undefined"). Einmal im Admin-kompatiblen Format neu speichern.
+        // 0.3.2: Bot-Schlüssel und Kennwort einmalig aus "encryptedNative" lösen (siehe schluesselUmstellen)
         if (await this.schluesselUmstellen()) return;
 
         this.dateiOrdner = this.config.saveFilesPath || path.join(utils.getAbsoluteInstanceDataDir(this), 'files');
@@ -177,7 +175,7 @@ class GlxChat extends utils.Adapter {
             if (!this.config.botKey || native.url || !/^\d+:[\x21-\x7e]+$/.test(this.config.botKey)) {
                 // Bot für diese Instanz automatisch anlegen (sobald es ein Konto gibt)
                 const k = this.serverBotSchluessel();
-                if (k) native.botKey = this.adminVerschluesseln(k); // botKey ist verschlüsselt gespeichert (encryptedNative)
+                if (k) native.botKey = k; // geschützt über protectedNative
             }
         }
         if (Object.keys(native).length) {
@@ -193,29 +191,32 @@ class GlxChat extends utils.Adapter {
     }
 
     /**
-     * Verschlüsselt einen Wert so, wie es der ioBroker-Admin selbst beim Speichern tut, wenn er
-     * kein CryptoJS hat (einfaches Verfahren mit dem System-Geheimnis). js-controller entschlüsselt
-     * beide Formate beim Start der Instanz, der Admin kann dieses Format immer lesen.
+     * Ab 0.3.2 werden Bot-Schlüssel und Kennwort nicht mehr über "encryptedNative" verschlüsselt,
+     * nur noch über "protectedNative" geschützt (andere Adapter können sie nicht lesen).
+     * Grund: Der ioBroker-Admin entschlüsselt solche Felder im Browser mit CryptoJS; fehlt das,
+     * lassen sich die Einstellungen nicht mehr öffnen ("window.CryptoJS is undefined").
+     * Einmalig umstellen; true = Instanz-Objekt neu geschrieben, die Instanz startet gleich neu.
      */
-    adminVerschluesseln(text) {
-        const geheim = String(this.systemGeheimnis || 'Zgfr56gFe87jJOM');
-        let aus = '';
-        for (let i = 0; i < text.length; i++)
-            aus += String.fromCharCode(geheim[i % geheim.length].charCodeAt(0) ^ text.charCodeAt(i));
-        return aus;
-    }
-
-    /** true = Instanz-Objekt wurde neu geschrieben, die Instanz startet gleich neu. */
     async schluesselUmstellen() {
-        const sys = await this.getForeignObjectAsync('system.config');
-        this.systemGeheimnis = sys?.native?.secret || '';
         const obj = await this.getForeignObjectAsync(`system.adapter.${this.namespace}`);
-        const roh = obj?.native?.botKey;
-        if (typeof roh !== 'string' || !roh.startsWith('$/aes-192-cbc:') || !this.config.botKey) return false;
+        const n = obj?.native;
+        if (!n || n.klartext === true) return false;
+        const auf = w => {
+            if (typeof w !== 'string' || !w) return '';
+            try {
+                return this.decrypt(w);
+            } catch {
+                return '';
+            }
+        };
+        const botKey = auf(n.botKey);
+        const password = auf(n.password);
+        this.config.botKey = botKey;
+        this.config.password = password;
         await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
-            native: { botKey: this.adminVerschluesseln(String(this.config.botKey)) },
+            native: { botKey, password, klartext: true },
         });
-        this.log.info('Bot-Schlüssel in das Format des Admins umgestellt (Einstellungen lassen sich wieder öffnen).');
+        this.log.info('Einstellungen umgestellt, damit sie sich im Admin immer öffnen lassen.');
         return true;
     }
 
@@ -239,7 +240,7 @@ class GlxChat extends utils.Adapter {
         await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
             native: {
                 url: `http://127.0.0.1:${Number(this.config.serverPort) || 8096}`,
-                botKey: this.adminVerschluesseln(k),
+                botKey: k,
             },
         });
     }

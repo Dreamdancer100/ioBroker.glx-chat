@@ -4,8 +4,8 @@
     "version": "0.3.2",
     "news": {
       "0.3.2": {
-        "en": "Fixed: instance settings could not be opened in admin (\"window.CryptoJS is undefined\") after the own chat server stored the bot key",
-        "de": "Behoben: Die Instanz-Einstellungen ließen sich im Admin nicht öffnen (\"window.CryptoJS is undefined\"), nachdem der eigene Chat-Server den Bot-Schlüssel gespeichert hatte",
+        "en": "Fixed: instance settings could not be opened in admin (\"window.CryptoJS is undefined\") (bot key and password are no longer encrypted by admin, only protected)",
+        "de": "Behoben: Die Instanz-Einstellungen ließen sich im Admin nicht öffnen (\"window.CryptoJS is undefined\"), (Bot-Schlüssel und Kennwort werden nicht mehr vom Admin verschlüsselt, nur noch geschützt)",
         "ru": "Fixed: instance settings could not be opened in admin",
         "pt": "Fixed: instance settings could not be opened in admin",
         "nl": "Fixed: instance settings could not be opened in admin",
@@ -157,10 +157,6 @@
     "externeAdresse": "",
     "chatLink": ""
   },
-  "encryptedNative": [
-    "botKey",
-    "password"
-  ],
   "protectedNative": [
     "botKey",
     "password"
