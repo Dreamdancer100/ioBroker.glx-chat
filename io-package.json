@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "glx-chat",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "news": {
+      "0.3.2": {
+        "en": "Fixed: instance settings could not be opened in admin (\"window.CryptoJS is undefined\") after the own chat server stored the bot key",
+        "de": "Behoben: Die Instanz-Einstellungen ließen sich im Admin nicht öffnen (\"window.CryptoJS is undefined\"), nachdem der eigene Chat-Server den Bot-Schlüssel gespeichert hatte",
+        "ru": "Fixed: instance settings could not be opened in admin",
+        "pt": "Fixed: instance settings could not be opened in admin",
+        "nl": "Fixed: instance settings could not be opened in admin",
+        "fr": "Fixed: instance settings could not be opened in admin",
+        "it": "Fixed: instance settings could not be opened in admin",
+        "es": "Fixed: instance settings could not be opened in admin",
+        "pl": "Fixed: instance settings could not be opened in admin",
+        "uk": "Fixed: instance settings could not be opened in admin",
+        "zh-cn": "Fixed: instance settings could not be opened in admin"
+      },
       "0.3.1": {
         "en": "Maintenance release for the ioBroker repository: requires Node.js 22, js-controller 6.0.11 and admin 7.6.20 or newer. Timers are managed by the adapter, settings page available in all languages.",
         "de": "Wartungsversion für das ioBroker-Repository: benötigt Node.js 22, js-controller 6.0.11 und Admin 7.6.20 oder neuer. Timer werden vom Adapter verwaltet, Einstellungsseite in allen Sprachen.",

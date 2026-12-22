@@ -96,6 +96,9 @@ Support: **info@glx-tools.de**
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.3.2 (2026-12-22)
+- Fixed: instance settings could not be opened in admin ("window.CryptoJS is undefined") after the own chat server had stored the bot key. The key is converted automatically on the next start.
+
 ### 0.3.1 (2026-12-15)
 - Maintenance release for the ioBroker repository: requires Node.js 22, js-controller 6.0.11 and admin 7.6.20 or newer. Timers are managed by the adapter, settings page available in all languages.
 

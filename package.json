@@ -1,6 +1,6 @@
 {
   "name": "iobroker.glx-chat",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "ioBroker GLX Chat: Chat der GLX Cloud wie Telegram",
   "author": "Dreamworld GLX Tools <info@glx-tools.de>",
   "homepage": "https://glx-tools.de",
