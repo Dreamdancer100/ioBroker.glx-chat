@@ -1,6 +1,6 @@
 {
   "name": "iobroker.glx-chat",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "ioBroker GLX Chat: Chat der GLX Cloud wie Telegram",
   "author": "Dreamworld GLX Tools <info@glx-tools.de>",
   "homepage": "https://glx-tools.de",
@@ -35,7 +35,8 @@
   "dependencies": {
     "@iobroker/adapter-core": "^3.4.3",
     "better-sqlite3": "^12.11.1",
-    "busboy": "^1.6.0"
+    "busboy": "^1.6.0",
+    "nodemailer": "^11.4.1"
   },
   "scripts": {
     "test": "npm run test:package",

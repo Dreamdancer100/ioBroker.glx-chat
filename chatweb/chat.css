@@ -340,3 +340,10 @@ textarea.code { font-family: ui-monospace, Consolas, monospace; font-size: .86re
 .qr svg { width: 220px; height: 220px; background: #fff; border-radius: 10px; padding: 6px; border: 1px solid var(--akzent); }
 /* iPhone: Liegt die Bot-Tastatur unter der Eingabe, braucht nur sie den Abstand zum unteren Rand (sonst doppelte Lücke) */
 .eingabe:has(+ .tastatur-platz .tastatur) { padding-bottom: 6px; }
+
+/* Melden, Blockieren (0.3.3) */
+.meldungkarte.offen { border-color: var(--akzent); }
+.meldungkarte blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--akzent); color: var(--text2); white-space: pre-wrap; word-break: break-word; }
+.meldungkarte > div { margin: 3px 0; }
+#blockiert .blockzeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+#blockiert .blockzeile .knopf { width: auto; }

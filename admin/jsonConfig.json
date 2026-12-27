@@ -983,6 +983,362 @@
         }
       }
     },
+    "_meldungen": {
+      "type": "panel",
+      "label": {
+        "en": "Reports",
+        "de": "Meldungen",
+        "ru": "Жалобы",
+        "pt": "Denúncias",
+        "nl": "Meldingen",
+        "fr": "Signalements",
+        "it": "Segnalazioni",
+        "es": "Denuncias",
+        "pl": "Zgłoszenia",
+        "uk": "Скарги",
+        "zh-cn": "举报"
+      },
+      "items": {
+        "_h": {
+          "type": "header",
+          "size": 3,
+          "text": {
+            "en": "Reports from the chat",
+            "de": "Meldungen aus dem Chat",
+            "ru": "Жалобы из чата",
+            "pt": "Denúncias do chat",
+            "nl": "Meldingen uit de chat",
+            "fr": "Signalements du chat",
+            "it": "Segnalazioni dalla chat",
+            "es": "Denuncias del chat",
+            "pl": "Zgłoszenia z czatu",
+            "uk": "Скарги з чату",
+            "zh-cn": "来自聊天的举报"
+          }
+        },
+        "_info": {
+          "type": "staticText",
+          "xs": 12,
+          "text": {
+            "en": "Users of your own chat server can report a person or message with a reason. You get the report in the chat (Saved messages) and by e-mail. You block or dismiss it in the chat under Settings › Reports. The number of open reports is in the state meldungen.offen.",
+            "de": "Benutzer deines eigenen Chat-Servers können eine Person oder Nachricht mit Grund melden. Du bekommst die Meldung im Chat (Gespeichert) und per E-Mail. Sperren oder verwerfen kannst du im Chat unter Einstellungen › Meldungen. Die Zahl offener Meldungen steht im Datenpunkt meldungen.offen.",
+            "ru": "Пользователи вашего чат-сервера могут пожаловаться на человека или сообщение с указанием причины. Жалоба приходит в чат (Избранное) и по e-mail. Заблокировать или отклонить можно в чате: Настройки › Жалобы.",
+            "pt": "Os utilizadores do seu servidor podem denunciar uma pessoa ou mensagem com um motivo. Recebe a denúncia no chat (Guardadas) e por e-mail. Bloqueie ou rejeite no chat em Definições › Denúncias.",
+            "nl": "Gebruikers van je eigen chatserver kunnen een persoon of bericht met reden melden. Je krijgt de melding in de chat (Opgeslagen) en per e-mail. Blokkeren of negeren doe je in de chat onder Instellingen › Meldingen.",
+            "fr": "Les utilisateurs de votre serveur peuvent signaler une personne ou un message avec une raison. Vous recevez le signalement dans le chat (Enregistrés) et par e-mail. Bloquez ou rejetez dans le chat sous Paramètres › Signalements.",
+            "it": "Gli utenti del tuo server possono segnalare una persona o un messaggio con un motivo. Ricevi la segnalazione nella chat (Salvati) e via e-mail. Blocca o ignora nella chat in Impostazioni › Segnalazioni.",
+            "es": "Los usuarios de tu servidor pueden denunciar a una persona o un mensaje con un motivo. Recibes la denuncia en el chat (Guardados) y por correo. Bloquea o descarta en el chat en Ajustes › Denuncias.",
+            "pl": "Użytkownicy Twojego serwera mogą zgłosić osobę lub wiadomość z podaniem powodu. Zgłoszenie trafia do czatu (Zapisane) i e-mailem. Zablokuj lub odrzuć w czacie: Ustawienia › Zgłoszenia.",
+            "uk": "Користувачі вашого сервера можуть поскаржитися на людину чи повідомлення з причиною. Скарга надходить у чат (Збережене) та e-mail. Заблокувати чи відхилити: Налаштування › Скарги.",
+            "zh-cn": "您自己的聊天服务器用户可以附带理由举报某人或消息。举报会发送到聊天（已保存）并通过电子邮件发送。可在聊天的 设置 › 举报 中封禁或驳回。"
+          }
+        },
+        "_aus": {
+          "type": "staticText",
+          "xs": 12,
+          "hidden": "!!data.serverAktiv",
+          "text": {
+            "en": "Only with the own chat server (tab Chat server).",
+            "de": "Nur mit eigenem Chat-Server (Reiter Chat-Server).",
+            "ru": "Только с собственным чат-сервером.",
+            "pt": "Apenas com servidor de chat próprio.",
+            "nl": "Alleen met eigen chatserver.",
+            "fr": "Uniquement avec le serveur de chat intégré.",
+            "it": "Solo con il server di chat proprio.",
+            "es": "Solo con servidor de chat propio.",
+            "pl": "Tylko z własnym serwerem czatu.",
+            "uk": "Лише з власним чат-сервером.",
+            "zh-cn": "仅适用于自有聊天服务器。"
+          }
+        },
+        "mailAn": {
+          "type": "text",
+          "hidden": "!data.serverAktiv",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "label": {
+            "en": "Send reports to (e-mail)",
+            "de": "Meldungen senden an (E-Mail)",
+            "ru": "Отправлять жалобы на (e-mail)",
+            "pt": "Enviar denúncias para (e-mail)",
+            "nl": "Meldingen sturen naar (e-mail)",
+            "fr": "Envoyer les signalements à (e-mail)",
+            "it": "Invia segnalazioni a (e-mail)",
+            "es": "Enviar denuncias a (correo)",
+            "pl": "Wysyłaj zgłoszenia na (e-mail)",
+            "uk": "Надсилати скарги на (e-mail)",
+            "zh-cn": "举报发送至（电子邮件）"
+          },
+          "help": {
+            "en": "Empty = e-mail of the chat administrator",
+            "de": "Leer = E-Mail des Chat-Verwalters",
+            "ru": "Пусто = e-mail администратора",
+            "pt": "Vazio = e-mail do administrador",
+            "nl": "Leeg = e-mail van de beheerder",
+            "fr": "Vide = e-mail de l’administrateur",
+            "it": "Vuoto = e-mail dell’amministratore",
+            "es": "Vacío = correo del administrador",
+            "pl": "Puste = e-mail administratora",
+            "uk": "Порожньо = e-mail адміністратора",
+            "zh-cn": "留空 = 管理员邮箱"
+          }
+        },
+        "mailWeg": {
+          "type": "select",
+          "hidden": "!data.serverAktiv",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "label": {
+            "en": "Send e-mail via",
+            "de": "E-Mail senden über",
+            "ru": "Отправлять через",
+            "pt": "Enviar e-mail por",
+            "nl": "E-mail versturen via",
+            "fr": "Envoyer l’e-mail via",
+            "it": "Invia e-mail tramite",
+            "es": "Enviar correo mediante",
+            "pl": "Wysyłaj przez",
+            "uk": "Надсилати через",
+            "zh-cn": "发送方式"
+          },
+          "options": [
+            {
+              "value": "smtp",
+              "label": {
+                "en": "Own mail server (SMTP)",
+                "de": "Eigener Mailserver (SMTP)",
+                "ru": "Свой почтовый сервер (SMTP)",
+                "pt": "Servidor próprio (SMTP)",
+                "nl": "Eigen mailserver (SMTP)",
+                "fr": "Serveur mail propre (SMTP)",
+                "it": "Server di posta proprio (SMTP)",
+                "es": "Servidor propio (SMTP)",
+                "pl": "Własny serwer (SMTP)",
+                "uk": "Власний сервер (SMTP)",
+                "zh-cn": "自有邮件服务器 (SMTP)"
+              }
+            },
+            {
+              "value": "email",
+              "label": {
+                "en": "ioBroker email adapter",
+                "de": "ioBroker-Adapter email",
+                "ru": "Адаптер email",
+                "pt": "Adaptador email",
+                "nl": "ioBroker-adapter email",
+                "fr": "Adaptateur email",
+                "it": "Adattatore email",
+                "es": "Adaptador email",
+                "pl": "Adapter email",
+                "uk": "Адаптер email",
+                "zh-cn": "email 适配器"
+              }
+            },
+            {
+              "value": "aus",
+              "label": {
+                "en": "No e-mail",
+                "de": "Keine E-Mail",
+                "ru": "Без e-mail",
+                "pt": "Sem e-mail",
+                "nl": "Geen e-mail",
+                "fr": "Pas d’e-mail",
+                "it": "Nessuna e-mail",
+                "es": "Sin correo",
+                "pl": "Bez e-maila",
+                "uk": "Без e-mail",
+                "zh-cn": "不发送"
+              }
+            }
+          ]
+        },
+        "smtpHost": {
+          "type": "text",
+          "hidden": "!data.serverAktiv || data.mailWeg !== \"smtp\"",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "label": {
+            "en": "SMTP server",
+            "de": "SMTP-Server",
+            "ru": "SMTP-сервер",
+            "pt": "Servidor SMTP",
+            "nl": "SMTP-server",
+            "fr": "Serveur SMTP",
+            "it": "Server SMTP",
+            "es": "Servidor SMTP",
+            "pl": "Serwer SMTP",
+            "uk": "SMTP-сервер",
+            "zh-cn": "SMTP 服务器"
+          }
+        },
+        "smtpPort": {
+          "type": "port",
+          "hidden": "!data.serverAktiv || data.mailWeg !== \"smtp\"",
+          "xs": 6,
+          "sm": 3,
+          "md": 2,
+          "label": {
+            "en": "Port",
+            "de": "Port",
+            "ru": "Порт",
+            "pt": "Porta",
+            "nl": "Poort",
+            "fr": "Port",
+            "it": "Porta",
+            "es": "Puerto",
+            "pl": "Port",
+            "uk": "Порт",
+            "zh-cn": "端口"
+          }
+        },
+        "smtpSicher": {
+          "type": "checkbox",
+          "hidden": "!data.serverAktiv || data.mailWeg !== \"smtp\"",
+          "xs": 6,
+          "sm": 3,
+          "md": 2,
+          "label": {
+            "en": "SSL/TLS (port 465)",
+            "de": "SSL/TLS (Port 465)",
+            "ru": "SSL/TLS (порт 465)",
+            "pt": "SSL/TLS (porta 465)",
+            "nl": "SSL/TLS (poort 465)",
+            "fr": "SSL/TLS (port 465)",
+            "it": "SSL/TLS (porta 465)",
+            "es": "SSL/TLS (puerto 465)",
+            "pl": "SSL/TLS (port 465)",
+            "uk": "SSL/TLS (порт 465)",
+            "zh-cn": "SSL/TLS（端口 465）"
+          }
+        },
+        "smtpBenutzer": {
+          "type": "text",
+          "hidden": "!data.serverAktiv || data.mailWeg !== \"smtp\"",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "label": {
+            "en": "User name",
+            "de": "Benutzername",
+            "ru": "Имя пользователя",
+            "pt": "Nome de utilizador",
+            "nl": "Gebruikersnaam",
+            "fr": "Nom d’utilisateur",
+            "it": "Nome utente",
+            "es": "Usuario",
+            "pl": "Nazwa użytkownika",
+            "uk": "Ім’я користувача",
+            "zh-cn": "用户名"
+          }
+        },
+        "smtpPasswort": {
+          "type": "password",
+          "hidden": "!data.serverAktiv || data.mailWeg !== \"smtp\"",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "label": {
+            "en": "Password",
+            "de": "Passwort",
+            "ru": "Пароль",
+            "pt": "Palavra-passe",
+            "nl": "Wachtwoord",
+            "fr": "Mot de passe",
+            "it": "Password",
+            "es": "Contraseña",
+            "pl": "Hasło",
+            "uk": "Пароль",
+            "zh-cn": "密码"
+          }
+        },
+        "mailVon": {
+          "type": "text",
+          "hidden": "!data.serverAktiv || data.mailWeg === \"aus\"",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "label": {
+            "en": "Sender address",
+            "de": "Absender-Adresse",
+            "ru": "Адрес отправителя",
+            "pt": "Endereço do remetente",
+            "nl": "Afzenderadres",
+            "fr": "Adresse d’expéditeur",
+            "it": "Indirizzo mittente",
+            "es": "Dirección del remitente",
+            "pl": "Adres nadawcy",
+            "uk": "Адреса відправника",
+            "zh-cn": "发件人地址"
+          },
+          "help": {
+            "en": "Empty = user name",
+            "de": "Leer = Benutzername",
+            "ru": "Пусто = имя пользователя",
+            "pt": "Vazio = utilizador",
+            "nl": "Leeg = gebruikersnaam",
+            "fr": "Vide = utilisateur",
+            "it": "Vuoto = nome utente",
+            "es": "Vacío = usuario",
+            "pl": "Puste = użytkownik",
+            "uk": "Порожньо = користувач",
+            "zh-cn": "留空 = 用户名"
+          }
+        },
+        "mailInstanz": {
+          "type": "instance",
+          "adapter": "email",
+          "hidden": "!data.serverAktiv || data.mailWeg !== \"email\"",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "label": {
+            "en": "email instance",
+            "de": "email-Instanz",
+            "ru": "Экземпляр email",
+            "pt": "Instância email",
+            "nl": "email-instantie",
+            "fr": "Instance email",
+            "it": "Istanza email",
+            "es": "Instancia email",
+            "pl": "Instancja email",
+            "uk": "Екземпляр email",
+            "zh-cn": "email 实例"
+          }
+        },
+        "_test": {
+          "type": "sendTo",
+          "command": "mailTest",
+          "hidden": "!data.serverAktiv || data.mailWeg === \"aus\"",
+          "newLine": true,
+          "showProcess": true,
+          "variant": "outlined",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "jsonData": "{\"mailAn\":\"${data.mailAn}\",\"mailWeg\":\"${data.mailWeg}\",\"smtpHost\":\"${data.smtpHost}\",\"smtpPort\":\"${data.smtpPort}\",\"smtpSicher\":\"${data.smtpSicher}\",\"smtpBenutzer\":\"${data.smtpBenutzer}\",\"smtpPasswort\":\"${data.smtpPasswort}\",\"mailVon\":\"${data.mailVon}\",\"mailInstanz\":\"${data.mailInstanz}\"}",
+          "label": {
+            "en": "Send test e-mail",
+            "de": "Test-E-Mail senden",
+            "ru": "Тестовое письмо",
+            "pt": "Enviar e-mail de teste",
+            "nl": "Test-e-mail sturen",
+            "fr": "Envoyer un e-mail de test",
+            "it": "Invia e-mail di prova",
+            "es": "Enviar correo de prueba",
+            "pl": "Wyślij e-mail testowy",
+            "uk": "Надіслати тестовий лист",
+            "zh-cn": "发送测试邮件"
+          }
+        }
+      }
+    },
     "_benutzer": {
       "type": "panel",
       "label": {

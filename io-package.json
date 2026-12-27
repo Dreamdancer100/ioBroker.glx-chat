@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "glx-chat",
-    "version": "0.3.2",
+    "version": "0.3.3",
     "news": {
+      "0.3.3": {
+        "en": "Own chat server: report people and messages with a reason (to the administrator in the chat, by e-mail and in the state meldungen.offen), block people, delete your own account, new tab Reports with e-mail settings",
+        "de": "Eigener Chat-Server: Personen und Nachrichten mit Grund melden (an den Verwalter im Chat, per E-Mail und im Datenpunkt meldungen.offen), Personen blockieren, eigenes Konto löschen, neuer Reiter Meldungen mit E-Mail-Einstellungen",
+        "ru": "Собственный чат-сервер: жалобы на людей и сообщения с причиной, блокировка, удаление своего аккаунта, новая вкладка «Жалобы» с настройками e-mail",
+        "pt": "Servidor de chat próprio: denunciar pessoas e mensagens com motivo, bloquear pessoas, eliminar a própria conta, novo separador Denúncias com definições de e-mail",
+        "nl": "Eigen chatserver: personen en berichten met reden melden, personen blokkeren, eigen account verwijderen, nieuw tabblad Meldingen met e-mailinstellingen",
+        "fr": "Serveur de chat intégré : signaler personnes et messages avec une raison, bloquer, supprimer son compte, nouvel onglet Signalements avec réglages e-mail",
+        "it": "Server di chat proprio: segnalare persone e messaggi con motivo, bloccare persone, eliminare il proprio account, nuova scheda Segnalazioni con impostazioni e-mail",
+        "es": "Servidor de chat propio: denunciar personas y mensajes con motivo, bloquear personas, eliminar la propia cuenta, nueva pestaña Denuncias con ajustes de correo",
+        "pl": "Własny serwer czatu: zgłaszanie osób i wiadomości z powodem, blokowanie, usuwanie własnego konta, nowa karta Zgłoszenia z ustawieniami e-mail",
+        "uk": "Власний чат-сервер: скарги на людей і повідомлення з причиною, блокування, видалення власного акаунта, нова вкладка «Скарги» з налаштуваннями e-mail",
+        "zh-cn": "自有聊天服务器：附理由举报用户和消息、屏蔽用户、删除自己的账户，新增带邮件设置的“举报”选项卡"
+      },
       "0.3.2": {
         "en": "Fixed: instance settings could not be opened in admin (\"window.CryptoJS is undefined\") (bot key and password are no longer encrypted by admin, only protected)",
         "de": "Behoben: Die Instanz-Einstellungen ließen sich im Admin nicht öffnen (\"window.CryptoJS is undefined\"), (Bot-Schlüssel und Kennwort werden nicht mehr vom Admin verschlüsselt, nur noch geschützt)",
@@ -155,11 +168,21 @@
     "serverAktiv": false,
     "serverPort": 8096,
     "externeAdresse": "",
-    "chatLink": ""
+    "chatLink": "",
+    "mailAn": "",
+    "mailWeg": "smtp",
+    "smtpHost": "",
+    "smtpPort": 587,
+    "smtpSicher": false,
+    "smtpBenutzer": "",
+    "smtpPasswort": "",
+    "mailVon": "",
+    "mailInstanz": "email.0"
   },
   "protectedNative": [
     "botKey",
-    "password"
+    "password",
+    "smtpPasswort"
   ],
   "objects": [],
   "instanceObjects": [
@@ -498,6 +521,76 @@
         "role": "json",
         "read": true,
         "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "meldungen",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Reports",
+          "de": "Meldungen",
+          "ru": "Жалобы",
+          "pt": "Denúncias",
+          "nl": "Meldingen",
+          "fr": "Signalements",
+          "it": "Segnalazioni",
+          "es": "Denuncias",
+          "pl": "Zgłoszenia",
+          "uk": "Скарги",
+          "zh-cn": "举报"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "meldungen.offen",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Open reports",
+          "de": "Offene Meldungen",
+          "ru": "Открытые жалобы",
+          "pt": "Denúncias abertas",
+          "nl": "Open meldingen",
+          "fr": "Signalements ouverts",
+          "it": "Segnalazioni aperte",
+          "es": "Denuncias abiertas",
+          "pl": "Otwarte zgłoszenia",
+          "uk": "Відкриті скарги",
+          "zh-cn": "未处理举报"
+        },
+        "type": "number",
+        "role": "value",
+        "read": true,
+        "write": false,
+        "def": 0
+      },
+      "native": {}
+    },
+    {
+      "_id": "meldungen.letzte",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Last report (JSON)",
+          "de": "Letzte Meldung (JSON)",
+          "ru": "Последняя жалоба (JSON)",
+          "pt": "Última denúncia (JSON)",
+          "nl": "Laatste melding (JSON)",
+          "fr": "Dernier signalement (JSON)",
+          "it": "Ultima segnalazione (JSON)",
+          "es": "Última denuncia (JSON)",
+          "pl": "Ostatnie zgłoszenie (JSON)",
+          "uk": "Остання скарга (JSON)",
+          "zh-cn": "最新举报 (JSON)"
+        },
+        "type": "string",
+        "role": "json",
+        "read": true,
+        "write": false,
+        "def": ""
       },
       "native": {}
     }

@@ -149,9 +149,12 @@ class GlxChat extends utils.Adapter {
                 version,
                 log: this.log,
                 externeAdresse: String(this.config.externeAdresse || '').trim(),
-                ereignis: name => {
+                ereignis: (name, daten) => {
                     if (name === 'benutzer' && this.wartetAufKonto)
                         this.serverBotEinrichten().catch(e => this.log.error(e.message));
+                    if (name === 'meldung')
+                        this.meldungErhalten(daten).catch(e => this.log.warn(`Meldung: ${e.message}`));
+                    if (name === 'meldungen') this.setState('meldungen.offen', Number(daten?.offen) || 0, true);
                 },
             });
             await this.chatServer.starten();
@@ -1015,6 +1018,89 @@ class GlxChat extends utils.Adapter {
         }
     }
 
+    // ---------------- Meldungen aus dem eigenen Chat-Server (App Store, Gordon 27.12.2026) ----------------
+    async meldungErhalten(m) {
+        await this.setStateAsync('meldungen.offen', Number(m.offen) || 0, true);
+        await this.setStateAsync(
+            'meldungen.letzte',
+            JSON.stringify({ von: m.von, ziel: m.ziel, grund: m.grund, text: m.text, datum: m.datum, id: m.id }),
+            true,
+        );
+        if ((this.config.mailWeg || 'smtp') === 'aus') return;
+        const z = k => t(this.lang, k);
+        const wer = x => `${x.name}${x.kennung ? ` (@${x.kennung})` : ''}`;
+        const zeit = new Date((m.datum || 0) * 1000).toLocaleString(this.lang === 'de' ? 'de-DE' : 'en-GB');
+        const text = [
+            z('mailMeldungKopf'),
+            '',
+            `${z('mailVon')}: ${wer(m.von)}`,
+            `${z('mailZiel')}: ${wer(m.ziel)}`,
+            `${z('mailGrund')}: ${m.grund}`,
+            m.text ? `${z('mailNachricht')}: „${m.text}“` : '',
+            `${z('mailZeit')}: ${zeit}`,
+            '',
+            `${z('mailWas')} ${String(this.config.chatLink || '').replace(/\/+$/, '')}/#meldungen`,
+            '',
+            '© GLX Tools · glx-tools.de',
+        ]
+            .filter(x => x !== '')
+            .join('\n');
+        try {
+            await this.mailSenden(`GLX Chat: ${z('mailBetreff')} ${wer(m.ziel)}`, text, this.config);
+        } catch (e) {
+            this.log.warn(`${z('mailFehler')}: ${e.message}`);
+        }
+    }
+
+    /** Verwalter-Adresse: Einstellung oder E-Mail des ersten Chat-Verwalters */
+    mailEmpfaenger(cfg) {
+        const an = String(cfg.mailAn || '').trim();
+        if (an) return an;
+        try {
+            return (
+                this.chatServer?.db?.feld(
+                    "SELECT email FROM benutzer WHERE rolle='verwalter' AND aktiv=1 AND email<>'' ORDER BY id LIMIT 1",
+                ) || ''
+            );
+        } catch {
+            return '';
+        }
+    }
+
+    async mailSenden(betreff, text, cfg) {
+        const an = this.mailEmpfaenger(cfg);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(an)) throw new Error(t(this.lang, 'mailKeinEmpfaenger'));
+        const weg = cfg.mailWeg || 'smtp';
+        if (weg === 'email') {
+            const inst = String(cfg.mailInstanz || 'email.0').replace(/^system\.adapter\./, '');
+            const r = await this.sendToAsync(
+                inst,
+                'send',
+                { to: an, subject: betreff, text, ...(cfg.mailVon ? { from: cfg.mailVon } : {}) },
+                { timeout: 20000 },
+            );
+            if (r && r.error) throw new Error(String(r.error));
+            return an;
+        }
+        if (weg !== 'smtp') throw new Error(t(this.lang, 'mailAus'));
+        if (!cfg.smtpHost) throw new Error(t(this.lang, 'mailKeinServer'));
+        const nodemailer = require('nodemailer');
+        const port = Number(cfg.smtpPort) || (cfg.smtpSicher ? 465 : 587);
+        const tr = nodemailer.createTransport({
+            host: String(cfg.smtpHost).trim(),
+            port,
+            secure: !!cfg.smtpSicher || port === 465,
+            auth: cfg.smtpBenutzer
+                ? { user: String(cfg.smtpBenutzer), pass: String(cfg.smtpPasswort || '') }
+                : undefined,
+            connectionTimeout: 15000,
+            greetingTimeout: 15000,
+            socketTimeout: 20000,
+        });
+        await tr.sendMail({ from: cfg.mailVon || cfg.smtpBenutzer || an, to: an, subject: betreff, text });
+        return an;
+    }
+
     // ---------------- sendTo ----------------
     async onMessage(msg) {
         if (!msg || !msg.command) return;
@@ -1069,6 +1155,15 @@ class GlxChat extends utils.Adapter {
                             kontoStand: String(Date.now()),
                         },
                     });
+                }
+                case 'mailTest': {
+                    const cfg = { ...this.config, ...p, smtpSicher: p.smtpSicher === true || p.smtpSicher === 'true' };
+                    const an = await this.mailSenden(
+                        'GLX Chat – Test',
+                        `${t(this.lang, 'mailTestText')}\n\n© GLX Tools · glx-tools.de`,
+                        cfg,
+                    );
+                    return antwort({ result: `${t(this.lang, 'mailTestOk')}: ${an}` });
                 }
                 case 'serverPruefen':
                     return antwort(await this.serverPruefen(p.adresse));

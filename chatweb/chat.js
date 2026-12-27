@@ -337,10 +337,10 @@ async function laden() {
 	try {
 		const s = await api('start');
 		Z.ich = s.ich; Z.einst = s.einstellungen && !Array.isArray(s.einstellungen) ? s.einstellungen : {}; Z.benutzer = s.benutzer; Z.chats = s.chats; Z.bots = s.bots;
-		Z.takt = s.takt; Z.version = s.version; Z.gesperrt = s.gesperrt; Z.grenze = s.grenze; Z.gespeichert = s.gespeichert; Z.ntfy = s.ntfy_server;
+		Z.takt = s.takt; Z.version = s.version; Z.gesperrt = s.gesperrt; Z.blockiert = new Set(s.blockiert || []); Z.verwalter = s.ich?.rolle === 'verwalter'; Z.meldungenOffen = s.meldungen || 0; Z.kontoLoeschen = !!s.kontoLoeschen; Z.grenze = s.grenze; Z.gespeichert = s.gespeichert; Z.ntfy = s.ntfy_server;
 		if (SPRACHEN.includes(Z.einst.sprache)) SPR = Z.einst.sprache; else if (SPRACHEN.includes(s.sprache)) SPR = s.sprache;
 		document.documentElement.lang = SPR;
-		einstAnwenden();
+		einstAnwenden(); tastaturFarben();
 		Z.geladen = true; appFarbenMelden();
 		const ziel = +START.chat || +(location.hash.match(/chat=(\d+)/) || [])[1] || 0;
 		zeichnen();
@@ -985,6 +985,7 @@ function nachrichtMenue(id, x, y, ziel) {
 	if (n.art === 'umfrage' && n.eigen && !n.daten?.geschlossen) p.push({ text: T('Umfrage beenden'), sym: 'umfrage', tun: () => tun(async () => { await api('umfrageSchliessen', { id: n.id }); verlaufAktualisieren(); }) });
 	p.push({ text: T('Auswählen'), sym: 'auswahl', tun: () => { Z.auswahl.add(n.id); auswahlLeiste(); verlaufZeichnen(false); } });
 	if (!n.eigen && n.id > (c.gelesen || 0) - 1) p.push({ text: T('Ab hier ungelesen'), sym: 'ungelesen', tun: () => tun(async () => { await api('ungelesen', { chat: c.id, id: n.id }); }) });
+	if (!n.eigen && !n.geloescht && /^u\d+$/.test(n.von || '')) p.push({ text: T('Melden'), sym: 'info', tun: () => meldenFenster({ nachricht: n.id }, nachrichtName(n)) });
 	p.push('-');
 	p.push({ text: T('Löschen'), sym: 'loeschen', gefahr: true, tun: () => loeschenFenster([n.id]) });
 	const sch = !n.geloescht ? Object.assign([...SCHNELL], { tun: e => reagieren(n.id, e) }) : null;
@@ -1039,6 +1040,7 @@ function chatMenue(id, x, y) {
 		{ text: T('Verlauf leeren'), sym: 'besen', tun: () => verlaufLeeren(id) },
 	];
 	if (c.art === 'bot' && Z.verlauf?.chat.id === id) p.splice(4, 0, { text: T('Bot-Menü öffnen'), sym: 'liste', tun: () => menueOeffnen() });
+	if (c.art === 'privat' && c.partner && /^u\d+$/.test(c.partner.t || '')) p.push('-', ...personPunkte(c.partner.t, c.partner.name));
 	p.push({ text: c.art === 'gruppe' || c.art === 'kanal' ? T('Verlassen') : T('Chat löschen'), sym: 'loeschen', gefahr: true, tun: () => chatLoeschen(id) });
 	menue(p, x, y);
 }
@@ -1233,7 +1235,7 @@ function botZeichnen() {
 }
 async function einstZeichnen() {
 	const s = $('#seite'); const teil = Z.seiteTeil || 'allgemein';
-	const reiter = [['allgemein', 'Allgemein'], ['push', 'Benachrichtigungen'], ['info', 'Lizenz und Version']];
+	const reiter = [['allgemein', 'Allgemein'], ['push', 'Benachrichtigungen'], ...(tastaturDa() ? [['tastatur', 'Tastatur']] : []), ...(Z.verwalter ? [['meldungen', 'Meldungen']] : []), ['info', 'Lizenz und Version']];
 	let html = `<div class="reiter">${reiter.map(([k, n]) => `<button type="button" data-a="einst-teil" data-t="${k}" class="${teil === k ? 'an' : ''}">${esc(T(n))}</button>`).join('')}</div>`;
 	const e = Z.einst;
 	if (teil === 'allgemein' && window.GLXAndroid) html += `<div class="karte"><div class="feld"><span>${esc(T('GLX Chat für Android'))}</span>${knopf(T('App-Einstellungen'), 'einstellungen', 'data-a="android-einst"', 'leise')}</div></div>`;
@@ -1246,11 +1248,19 @@ async function einstZeichnen() {
 			${haken(e.hintergrund !== false, T('Muster im Chat-Hintergrund'), 'data-a="einst" data-k="hintergrund"')}</div>`;
 	} else if (teil === 'push') {
 		html += `<div class="karte" id="pushkarte"><p class="hinweis">…</p></div>`;
+	} else if (teil === 'tastatur') {
+		html += `<div class="karte"><b>${esc(T('GLX-Tastatur'))}</b><p class="hinweis">${esc(T('Die GLX-Tastatur ist flacher als die normale Tastatur und passt sich deinem Design an. Einschalten: Einstellungen › Tastaturen › GLX-Tastatur, danach über die Weltkugel wechseln.'))}</p><div class="knopfreihe">${knopf(T('Tastatur einschalten'), 'tastatur', 'data-a="tastatur-ein"')}</div></div>`;
+	} else if (teil === 'meldungen') {
+		html += `<div id="meldungen"><div class="karte"><p class="hinweis">…</p></div></div>`;
 	} else {
 		html += `<div class="karte"><p><b>GLX Chat</b> ${esc(Z.version)}</p><p class="hinweis">${esc(T('Modul für GLX Cloud. Lizenz und Kauf in GLX Cloud unter Setup › Lizenzen / Module.'))}</p><p class="hinweis">© 2026 GLX Tools · <a href="https://glx-tools.de/" target="_blank" rel="noopener">glx-tools.de</a></p></div>`;
 	}
+	if (teil === 'allgemein') html += `<div class="karte"><b>${esc(T('Blockierte Personen'))}</b><div id="blockiert"><p class="hinweis">…</p></div></div>
+		${Z.kontoLoeschen ? `<div class="karte"><b>${esc(T('Konto'))}</b><p class="hinweis">${esc(T('Löscht dein Konto auf diesem Chat-Server. Deine Nachrichten bleiben bei den anderen ohne deinen Namen stehen.'))}</p><div class="knopfreihe">${knopf(T('Konto löschen'), 'loeschen', 'data-a="konto-loeschen"', 'gefahr')}</div></div>` : ''}`;
 	s.innerHTML = html;
 	if (teil === 'push') pushZeichnen();
+	if (teil === 'allgemein') blockiertZeichnen();
+	if (teil === 'meldungen') meldungenZeichnen();
 }
 async function pushZeichnen() {
 	const k = $('#pushkarte'); if (!k) return;
@@ -1357,6 +1367,13 @@ document.addEventListener('click', async e => {
 	if (w === 'bot-menue') { let m = null; const t = $('#bmenue').value.trim(); if (t) { try { m = JSON.parse(t); } catch (f) { return meldung(T('Das Menü ist kein gültiges JSON: {0}', f.message), 'fehler'); } } await tun(() => api('botMenue', { id: Z.botId, menue: m, setzen: true })); return meldung(T('Gespeichert.')); }
 	if (w === 'bot-loeschen') { if (!(await frage(T('Bot löschen'), T('Der Bot und sein Chat-Verlauf werden gelöscht. ioBroker und Node-RED können ihn danach nicht mehr benutzen.'), T('Löschen'), true))) return; await tun(() => api('botLoeschen', { id: Z.botId })); Z.bots = await api('bots'); Z.chats = await api('chats'); return seiteOeffnen('bots'); }
 	if (w === 'einst-teil') { Z.seiteTeil = d.t; return einstZeichnen(); }
+	if (w === 'tastatur-ein') return tastaturEinschalten();
+	if (w === 'konto-loeschen') return kontoLoeschenFenster();
+	if (w === 'entblocken') { await tun(() => api('blockieren', { wer: d.wer, an: false })); Z.blockiert.delete(d.wer); return blockiertZeichnen(); }
+	if (w === 'meldung-tun') {
+		if (d.x === 'sperren' && !(await frage(T('Sperren'), T('Die Person kann sich danach nicht mehr anmelden, bis du sie wieder freigibst.'), T('Sperren'), true))) return;
+		await tun(() => api('meldungTun', { id: +d.id, aktion: d.x })); return meldungenZeichnen();
+	}
 	if (w === 'einst') { const an = a.getAttribute('aria-checked') !== 'true'; a.setAttribute('aria-checked', an); return einstSetzen(d.k, an); }
 	if (w === 'einst-sprache') { const r = a.getBoundingClientRect(); return menue([{ text: T('Wie GLX Cloud'), sym: 'einstellungen', tun: () => einstSetzen('sprache', '') }, ...SPRACHEN.map(s => ({ text: SPRACHNAMEN[s], sym: 'info', tun: () => einstSetzen('sprache', s) }))], r.left, r.bottom + 4); }
 	if (w === 'einst-schrift') { const r = a.getBoundingClientRect(); return menue([['klein', 'Klein'], ['normal', 'Normal'], ['gross', 'Groß'], ['riesig', 'Sehr groß']].map(([k, n]) => ({ text: T(n), sym: 'info', tun: () => einstSetzen('schrift', k) })), r.left, r.bottom + 4); }
@@ -1418,12 +1435,81 @@ async function mitgliedHinzu() {
 		(Z.bots.length ? `<div class="liste-abschnitt">${esc(T('Bots'))}</div>` + Z.bots.filter(b => !drin.has(b.t)).map(b => `<div class="person" data-wer="${esc(b.t)}">${bildHtml({ ...b, bot: true }, 'mini')}<div class="wer">${esc(b.name)}<small>@${esc(b.username)}</small></div></div>`).join('') : ''), [],
 		{ klick: async (e, d) => { const w = e.target.closest('[data-wer]'); if (!w) return; d.remove(); await tun(() => api('mitgliedHinzu', { chat: c.id, wer: [w.dataset.wer] })); verlaufAktualisieren(); } });
 }
+/* ---------------- Melden und Blockieren (App Store, Gordon 27.12.2026) */
+function nachrichtName(n) { return (Z.verlauf?.chat.liste || []).find(x => x.t === n.von)?.name || chatPerson(Z.verlauf?.chat || {}).name || ''; }
+function personPunkte(t, name) {
+	const b = Z.blockiert?.has(t);
+	return [
+		{ text: T('Melden'), sym: 'info', tun: () => meldenFenster({ ziel: t }, name) },
+		{ text: b ? T('Blockierung aufheben') : T('Blockieren'), sym: 'stumm', gefahr: !b, tun: () => blockieren(t, name, !b) },
+	];
+}
+async function blockieren(t, name, an) {
+	if (an && !(await frage(T('Blockieren'), T('{0} kann dir dann keine Nachrichten mehr schicken. Du kannst das jederzeit in den Einstellungen aufheben.', name || ''), T('Blockieren'), true))) return;
+	await tun(() => api('blockieren', { wer: t, an }));
+	if (an) Z.blockiert.add(t); else Z.blockiert.delete(t);
+	meldung(an ? T('Blockiert') : T('Blockierung aufgehoben'));
+}
+async function meldenFenster(p, name) {
+	const r = await fenster(T('Melden'), `<p>${esc(T('Du meldest {0} an den Verwalter dieses Chat-Servers.', name || ''))}</p><label class="feld"><span>${esc(T('Grund (Pflicht)'))}</span><textarea id="mg" rows="3" maxlength="1000" autofocus></textarea></label>${haken(false, T('Person auch blockieren'), 'id="mb"')}`,
+		[{ text: T('Abbrechen'), art: 'leise', wert: null }, { text: T('Melden'), pruefen: d => { const ok = $('#mg', d).value.trim().length >= 3; if (!ok) meldung(T('Bitte gib einen Grund an.'), 'fehler'); return ok; } }],
+		{ lesen: d => ({ grund: $('#mg', d).value.trim(), block: $('#mb', d).getAttribute('aria-checked') === 'true' }), enter: false });
+	if (!r) return;
+	const ok = await tun(() => api('melden', { ...p, grund: r.grund })); if (!ok) return;
+	if (r.block) {
+		const t = p.ziel || nachrichtFinden(p.nachricht)?.von;
+		if (t) { await tun(() => api('blockieren', { wer: t, an: true })); Z.blockiert.add(t); }
+	}
+	meldung(T('Danke. Die Meldung ist beim Verwalter.'));
+}
+async function blockiertZeichnen() {
+	const k = $('#blockiert'); if (!k) return;
+	const l = await tun(() => api('blockiert')); if (!l || !$('#blockiert')) return;
+	k.innerHTML = l.length ? l.map(x => `<div class="blockzeile"><span>${esc(x.name || x.t)}</span>${knopf(T('Aufheben'), '', `data-a="entblocken" data-wer="${esc(x.t)}"`, 'leise')}</div>`).join('') : `<p class="hinweis">${esc(T('Niemand blockiert.'))}</p>`;
+}
+async function meldungenZeichnen() {
+	const k = $('#meldungen'); if (!k) return;
+	const l = await tun(() => api('meldungen')); if (!l || !$('#meldungen')) return;
+	const st = { offen: T('offen'), gesperrt: T('gesperrt'), verworfen: T('verworfen'), entsperrt: T('freigegeben') };
+	const wer = x => `${esc(x.name)}${x.kennung ? ` <small>@${esc(x.kennung)}</small>` : ''}`;
+	k.innerHTML = l.length ? l.map(m => `<div class="karte meldungkarte ${m.status === 'offen' ? 'offen' : ''}">
+		<div><b>${esc(T('Soll gesperrt werden'))}:</b> ${wer(m.ziel)}${m.ziel.aktiv ? '' : ` · ${esc(T('gesperrt'))}`}</div>
+		<div><b>${esc(T('Gemeldet von'))}:</b> ${wer(m.von)} · ${esc(new Date(m.datum * 1000).toLocaleString(SPR))}</div>
+		<div><b>${esc(T('Grund'))}:</b> ${esc(m.grund)}</div>${m.text ? `<blockquote>${esc(m.text)}</blockquote>` : ''}
+		<div class="hinweis">${esc(T('Stand'))}: ${esc(st[m.status] || m.status)}</div>
+		<div class="knopfreihe">${m.ziel.geloescht ? '' : m.ziel.aktiv ? knopf(T('Sperren'), 'stumm', `data-a="meldung-tun" data-x="sperren" data-id="${m.id}"`, 'gefahr') : knopf(T('Freigeben'), 'haken', `data-a="meldung-tun" data-x="entsperren" data-id="${m.id}"`)}${m.status === 'offen' ? knopf(T('Verwerfen'), 'x', `data-a="meldung-tun" data-x="verwerfen" data-id="${m.id}"`, 'leise') : ''}</div></div>`).join('')
+		: `<div class="karte"><p class="hinweis">${esc(T('Keine Meldungen.'))}</p></div>`;
+}
+async function kontoLoeschenFenster() {
+	const wort = T('LÖSCHEN');
+	const r = await fenster(T('Konto löschen'), `<p>${esc(T('Dein Konto, deine Geräte und Einstellungen werden gelöscht. Das lässt sich nicht rückgängig machen.'))}</p><label class="feld"><span>${esc(T('Zur Bestätigung {0} eingeben', wort))}</span><input id="kw" autocomplete="off" autofocus></label>`,
+		[{ text: T('Abbrechen'), art: 'leise', wert: null }, { text: T('Konto löschen'), art: 'gefahr' }], { lesen: d => $('#kw', d).value });
+	if (r === null || r === undefined || r === false) return;
+	const ok = await tun(() => api('kontoLoeschen', { wort: r })); if (!ok) return;
+	try { window.GLXAndroid?.kontoGeloescht?.(); window.webkit?.messageHandlers?.glx?.postMessage(JSON.stringify({ m: 'kontoGeloescht' })); } catch { }
+	meldung(T('Dein Konto wurde gelöscht.'));
+	setTimeout(() => location.reload(), 1500);
+}
+// GLX-Tastatur: nur in den Apps (iPhone/iPad: window.GLXTastatur, Android: GLXAndroid.tastatur)
+const tastaturDa = () => !!(window.GLXTastatur || typeof window.GLXAndroid?.tastatur === 'function');
+function tastaturFarben() {
+	if (!tastaturDa()) return;
+	setTimeout(() => {
+		const c = getComputedStyle(document.documentElement), w = n => c.getPropertyValue(n).trim();
+		const f = JSON.stringify({ hg: w('--hg'), taste: w('--flaeche2'), text: w('--text'), akzent: w('--akzent'), linie: w('--linie'), hell: w('color-scheme') === 'light' });
+		try { if (typeof window.GLXAndroid?.tastaturFarben === 'function') window.GLXAndroid.tastaturFarben(f); else window.webkit?.messageHandlers?.glxtastatur?.postMessage(f); } catch { }
+	}, 50);
+}
+function tastaturEinschalten() {
+	try { if (typeof window.GLXAndroid?.tastatur === 'function') return window.GLXAndroid.tastatur(); window.webkit?.messageHandlers?.glxtastatur?.postMessage('einstellungen'); } catch { }
+}
 function mitgliedMenue(t, el) {
 	const c = Z.verlauf.chat; if (t === Z.ich.t) return;
 	const m = (c.liste || []).find(x => x.t === t); const admin = ['besitzer', 'admin'].includes(c.rolle);
 	const r = el.getBoundingClientRect();
 	const p = [{ text: T('Nachricht schreiben'), sym: 'senden', tun: async () => { const x = await tun(() => api('neuerChat', { wer: t })); if (x) { Z.chats = await api('chats'); chatOeffnen(x.chat); } } }];
 	if (admin && c.rolle === 'besitzer' && m) p.push({ text: m.rolle === 'admin' ? T('Admin-Rechte entziehen') : T('Zum Admin machen'), sym: 'stern', tun: () => tun(async () => { await api('rolle', { chat: c.id, wer: t, rolle: m.rolle === 'admin' ? 'mitglied' : 'admin' }); verlaufAktualisieren(); }) });
+	if (/^u\d+$/.test(t)) p.push(...personPunkte(t, m?.name || ''));
 	if (admin && m?.rolle !== 'besitzer') p.push('-', { text: T('Aus der Gruppe entfernen'), sym: 'loeschen', gefahr: true, tun: () => tun(async () => { await api('mitgliedEntfernen', { chat: c.id, wer: t }); verlaufAktualisieren(); }) });
 	menue(p, r.left, r.bottom);
 }

@@ -96,6 +96,9 @@ Support: **info@glx-tools.de**
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.3.3 (2026-12-27)
+- Own chat server: report a person or message with a reason. The report goes to the chat administrator (in Saved messages, by e-mail via SMTP or the email adapter, and in the state `meldungen.offen`). Block people, delete your own account, new settings tab "Reports".
+
 ### 0.3.2 (2026-12-22)
 - Fixed: instance settings could not be opened in admin ("window.CryptoJS is undefined"). Bot key and password are no longer encrypted by admin (they stay protected from other adapters); existing values are converted automatically on the next start.
 
